@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# V. 1.6.7
+# V. 1.6.8
 
 VOLBAR_WIDTH = 100
 VOLBAR_HEIGHT = -1
@@ -5310,7 +5310,9 @@ class dialogMenu(Adw.Dialog):
             with open(_menu_favorites, "a") as _f:
                 _f.write(self._item)
                 _f.write("\n")
-            self._parent.bookmarks.append(self._item)
+            global menu_bookmarks
+            menu_bookmarks.append(self._item)
+            # self._parent.bookmarks.append(self._item)
             # rebuild bookmarks
             # self._parent.populate_bookmarks_at_start()
             # self._parent.populate_category("Bookmarks")
@@ -5332,9 +5334,12 @@ class dialogMenu(Adw.Dialog):
     
     def remove_from_bookmark(self, btn):
         try:
-            self._parent.bookmarks.remove(self._item)
+            global menu_bookmarks
+            menu_bookmarks.remove(self._item)
+            # self._parent.bookmarks.remove(self._item)
             with open(_menu_favorites, "w") as _f:
-                for el in self._parent.bookmarks:
+                # for el in self._parent.bookmarks:
+                for el in menu_bookmarks:
                     _f.write(el+"\n")
             # rebuild bookmarks
             # self._parent.populate_bookmarks_at_start()
