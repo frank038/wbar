@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# V. 1.6.8
+# V. 1.6.9
 
 VOLBAR_WIDTH = 100
 VOLBAR_HEIGHT = -1
@@ -2279,8 +2279,8 @@ class MyWindow(Gtk.ApplicationWindow):
             self.on_directory_changed(file1.get_path(), "deleted")
         elif (event == Gio.FileMonitorEvent.RENAMED):
             self.on_directory_changed(file1.get_path(), "renamed", file2.get_path())
-        elif (event == Gio.FileMonitorEvent.CHANGED):
-            self.on_directory_changed(file1.get_path(), "changed")
+        # elif (event == Gio.FileMonitorEvent.CHANGED):
+            # self.on_directory_changed(file1.get_path(), "changed")
         
     def on_directory_changed(self, _path, _type, file_new=None):
         try:
@@ -2301,18 +2301,25 @@ class MyWindow(Gtk.ApplicationWindow):
             except:
                 pass
             
-            if _type == "deleted" or _type == "renamed":
+            # if _type == "deleted" or _type == "renamed":
+            if _type == "deleted":
                 for el in _bookmarks[:]:
                     if el.strip("\n") == _path:
                         _bookmarks.remove(el)
                         break
             
             if _type == "renamed":
-                _bookmarks.append(file_new+"\n")
-                global menu_bookmarks
-                global menu_bookmarks_rebuild
-                menu_bookmarks = []
-                menu_bookmarks_rebuild = 1
+                if file_new and file_new.endswith(".desktop"):
+                    try:
+                        if self.q.empty():
+                            self.q.put("new", timeout=0.001)
+                    except:
+                        pass
+                # _bookmarks.append(file_new+"\n")
+                # global menu_bookmarks
+                # global menu_bookmarks_rebuild
+                # menu_bookmarks = []
+                # menu_bookmarks_rebuild = 1
             
             # if _type == "changed":
                 # global menu_bookmarks
@@ -4784,8 +4791,9 @@ class menuWin(Gtk.Window):
         if len(_text) < _n_chars_search:
             return
         elif len(_text) == _n_chars_search:
-            GLib.idle_add(self.empty_iconview)
-        else:
+            # GLib.idle_add(self.empty_iconview)
+            self.empty_iconview
+        # else:
             if self._btn_toggled:
                 self._btn_toggled.set_active(False)
                 self._btn_toggled = None
@@ -6428,6 +6436,7 @@ class DialogConfiguration(Gtk.Dialog):
             # volume_entry.set_text(self._parent.volume_command)
             # volume_entry.connect('changed', self.on_volume_entry)
             # self.page1_box.attach_next_to(volume_entry,volume_lbl,1,1,1)
+        
         # xhost
         xhost_lbl = Gtk.Label(label=WBTXT109)
         xhost_lbl.set_tooltip_text(WBTXT110)
@@ -8770,12 +8779,12 @@ def _session_id():
 def register(app):
     sid = _session_id()
     if not sid:
-        print("polkitgtk4: no login session found")
+        # print("polkitgtk4: no login session found")
         return None
     try:
         agent = Agent(app)
     except GLib.Error as e:
-        print("polkitgtk4: no system bus: {}".format(e.message))
+        # print("polkitgtk4: no system bus: {}".format(e.message))
         return None
     subject = ("unix-session", {"session-id": GLib.Variant("s", sid)})
     locale = os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "C"
@@ -8897,6 +8906,7 @@ class PolkitWindow(Gtk.Window):
         # signal.signal(signal.SIGTERM, self.sigtype_handler)
         #
         self.connect("realize", self.on_realize)
+        ###########
         self.connect("unmap", self.on_unmap)
         #
         if USE_XHOST:
@@ -8904,6 +8914,7 @@ class PolkitWindow(Gtk.Window):
                 subprocess.Popen(["xhost","+SI:localuser:root"], env=os.environ.copy()) # xhost + local: # xhost +SI:localuser:root
             except:
                 pass
+        ###########
         ret = self.check_permissions("org.freedesktop.policykit.exec")
         if ret == "pkauthorized":
             self.present()
