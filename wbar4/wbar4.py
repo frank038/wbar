@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# V. 1.6.9
+# V. 1.6.10
 
 VOLBAR_WIDTH = 100
 VOLBAR_HEIGHT = -1
@@ -6442,7 +6442,7 @@ class DialogConfiguration(Gtk.Dialog):
         xhost_lbl.set_tooltip_text(WBTXT110)
         self.page1_box.attach(xhost_lbl,0,11,1,1)
         xhost_lbl.set_halign(1)
-        xhost_sw = Gtk.DropDown.new_from_strings([WBNO,WBYES])
+        xhost_sw = Gtk.DropDown.new_from_strings([WBNO,WBYES,WBTXT111])
         xhost_sw.set_selected(USE_XHOST)
         xhost_sw.connect("notify::selected-item", self.on_xhost_combo)
         self.page1_box.attach_next_to(xhost_sw,xhost_lbl,1,1,1)
@@ -8909,9 +8909,9 @@ class PolkitWindow(Gtk.Window):
         ###########
         self.connect("unmap", self.on_unmap)
         #
-        if USE_XHOST:
+        if USE_XHOST == 1 or USE_XHOST == 2:
             try:
-                subprocess.Popen(["xhost","+SI:localuser:root"], env=os.environ.copy()) # xhost + local: # xhost +SI:localuser:root
+                subprocess.Popen(["xhost","+SI:localuser:root"], env=os.environ.copy())
             except:
                 pass
         ###########
@@ -8926,7 +8926,7 @@ class PolkitWindow(Gtk.Window):
         GLib.timeout_add(10000, self.on_unmap_f)
         
     def on_unmap_f(self):
-        if USE_XHOST:
+        if USE_XHOST == 1:
             try:
                 subprocess.Popen(["xhost","-SI:localuser:root"], env=os.environ.copy()) # xhost + local: # xhost +SI:localuser:root
             except:
